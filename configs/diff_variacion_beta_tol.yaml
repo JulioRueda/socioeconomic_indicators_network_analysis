@@ -1,0 +1,13 @@
+
+experiment_name: "Prueba_variacion_betatol_diferencias_intento1"
+
+BETA: 0.5
+DB: "DB2"
+ABS_TOL: 0.95
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      BETA: range(0.01, 1.005, 0.1)
+      ABS_TOL: range(0.01, 1.005, 0.1)

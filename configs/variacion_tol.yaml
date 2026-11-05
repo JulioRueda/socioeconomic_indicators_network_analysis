@@ -1,0 +1,12 @@
+
+experiment_name: "Prueba_variacion_tol_intento3"
+
+BETA: 1.0
+DB: "DB1"
+ABS_TOL: 0.95
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      ABS_TOL: range(0.01, 1.005, 0.01)

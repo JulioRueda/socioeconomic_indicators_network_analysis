@@ -1,0 +1,12 @@
+
+experiment_name: "Prueba_beta1_intento1"
+
+BETA: 0.5
+DB: "DB1"
+ABS_TOL: 0.95
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      BETA: 1.0

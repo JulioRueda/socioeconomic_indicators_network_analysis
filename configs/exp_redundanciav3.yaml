@@ -1,0 +1,12 @@
+
+experiment_name: "Prueba_redundancia_intento1"
+
+BETA: 0.5
+DB: "DB1"
+ABS_TOL: 0.99
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      BETA: 0.0

@@ -1,0 +1,7 @@
+
+
+experiment_name: "Prueba_sistema_experimental"
+
+BETA: 0.5 
+DB: "DB1"
+ABS_TOL: 0.95

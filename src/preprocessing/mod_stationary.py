@@ -28,7 +28,7 @@ class StationaryStep(ABC):
 
 #FACTORY
 class ADF_KPSS(StationaryStep):
-    def clasificar_serie(serie: np.ndarray, alpha: float = 0.05,
+    def clasificar_serie(self, serie: np.ndarray, alpha: float = 0.05,
                      tendencia: bool = False, errores: str = "raise"):
         """
         Clasifica una serie de tiempo como 'estacionaria' o 'no estacionaria'
@@ -98,7 +98,7 @@ class ADF_KPSS(StationaryStep):
         df = df.copy()
         
         # Limpiar series constantes
-        mask_constante = df["embedding"].apply(lambda a: np.all(a == a[0]))
+        mask_constante = df["serie"].apply(lambda a: np.all(a == a[0]))
         df_limpio = df[~mask_constante].reset_index(drop=True)
         print(f"Eliminadas: {mask_constante.sum()} de {len(df)}")
         #end Limpiar series constantes
@@ -111,6 +111,7 @@ class ADF_KPSS(StationaryStep):
 FACTORY = {
     "adf_kpss" : ADF_KPSS,
 }
+
 #function
 def make_stationary(kind: str, **params) -> StationaryStep:
     try:

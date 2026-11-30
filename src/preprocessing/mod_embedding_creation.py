@@ -35,7 +35,7 @@ class LanguageModel(EmbeddingStep):
         df = df.copy()
         model = SentenceTransformer(self.downloaded_model, trust_remote_code=True)
         def get_embeddings(text_series):
-            return text_series.apply(lambda x: model.encode(x, convert_to_tensor=False))
+            return text_series.apply(lambda x: model.encode(x, task = "text-matching",convert_to_tensor=False))
         df['embedding'] = get_embeddings(df['indicador'])
         
         return df
@@ -51,5 +51,5 @@ def make_embedding(kind: str, **params) -> EmbeddingStep:
     try:
         return FACTORY[kind](**params)
     except KeyError:
-        raise ValueError(f"Cleaner desconocido: {kind!r}. Opciones: {list(FACTORY)}")
+        raise ValueError(f"embedding desconocido: {kind!r}. Opciones: {list(FACTORY)}")
 #END function

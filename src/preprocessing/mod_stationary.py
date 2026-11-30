@@ -1,0 +1,120 @@
+
+from abc import ABC, abstractmethod
+import pandas as pd
+import logging
+
+
+import warnings
+
+import numpy as np
+from statsmodels.tools.sm_exceptions import InterpolationWarning
+from statsmodels.tsa.stattools import adfuller, kpss
+
+# complemento de loggings en el main_preprocessing.py
+logger = logging.getLogger(__name__)
+
+#GENERAL CLASS
+class StationaryStep(ABC):
+    @abstractmethod
+    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
+        ... 
+    def __call__(self, df: pd.DataFrame) -> pd.DataFrame:
+        before = df.shape
+        logger.info("%s: inicio %s", type(self).__name__, before)
+        result = self.transform(df)
+        logger.info("%s: fin %s -> %s", type(self).__name__, before, result.shape)
+        return result
+#END GENERAL
+
+#FACTORY
+class ADF_KPSS(StationaryStep):
+    def clasificar_serie(serie: np.ndarray, alpha: float = 0.05,
+                     tendencia: bool = False, errores: str = "raise"):
+        """
+        Clasifica una serie de tiempo como 'estacionaria' o 'no estacionaria'
+        combinando las pruebas ADF y KPSS.
+
+        ADF : H0 = hay raíz unitaria (no estacionaria).
+        KPSS: H0 = la serie es estacionaria.
+
+        Regla de decisión:
+            ADF rechaza H0  y KPSS no rechaza H0 -> 'estacionaria'
+            ADF no rechaza  y KPSS rechaza H0     -> 'no estacionaria'
+            Ambas rechazan (estacionaria en torno a una tendencia, o
+                diferencia-estacionaria)          -> 'no estacionaria'
+            Ninguna rechaza (evidencia insuficiente, caso ambiguo)
+                                                -> 'no estacionaria'
+                                                    (criterio conservador)
+
+        Parámetros
+        ----------
+        serie : np.ndarray
+            Serie de tiempo unidimensional.
+        alpha : float
+            Nivel de significancia para ambas pruebas.
+        tendencia : bool
+            Si es True, incluye constante y tendencia en ambas pruebas
+            ('ct'); si es False, solo constante ('c').
+        errores : str
+            Qué hacer si la serie es demasiado corta o constante:
+            'raise' lanza ValueError; 'coerce' retorna np.nan.
+
+        Retorna
+        -------
+        str : 'estacionaria' o 'no estacionaria' (np.nan si errores='coerce'
+            y la serie no es evaluable)
+        """
+        serie = np.asarray(serie, dtype=float).ravel()
+        serie = serie[np.isfinite(serie)]
+
+        motivo = None
+        if serie.size < 10:
+            motivo = "La serie es demasiado corta para aplicar las pruebas."
+        elif np.all(serie == serie[0]):
+            motivo = "La serie es constante; las pruebas no son aplicables."
+
+        if motivo is not None:
+            if errores == "coerce":
+                return np.nan
+            raise ValueError(motivo)
+
+        regresion = "ct" if tendencia else "c"
+
+        # ADF: p < alpha -> rechaza raíz unitaria
+        p_adf = adfuller(serie, regression=regresion, autolag="AIC")[1]
+        adf_rechaza = p_adf < alpha
+
+        # KPSS: p < alpha -> rechaza estacionariedad
+        # (statsmodels trunca el p-valor a [0.01, 0.10] y avisa; se silencia)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", InterpolationWarning)
+            p_kpss = kpss(serie, regression=regresion, nlags="auto")[1]
+        kpss_rechaza = p_kpss < alpha
+
+        if adf_rechaza and not kpss_rechaza:
+            return "estacionaria"
+        return "no estacionaria"
+    def transform(self, df):
+        df = df.copy()
+        
+        # Limpiar series constantes
+        mask_constante = df["embedding"].apply(lambda a: np.all(a == a[0]))
+        df_limpio = df[~mask_constante].reset_index(drop=True)
+        print(f"Eliminadas: {mask_constante.sum()} de {len(df)}")
+        #end Limpiar series constantes
+        
+        df_limpio['estacionariedad'] = df_limpio.serie.apply(self.clasificar_serie, errores='coerce')
+        return df_limpio
+
+#END FACTORY
+
+FACTORY = {
+    "adf_kpss" : ADF_KPSS,
+}
+#function
+def make_stationary(kind: str, **params) -> StationaryStep:
+    try:
+        return FACTORY[kind](**params)
+    except KeyError:
+        raise ValueError(f"metodo desconocido: {kind!r}. Opciones: {list(FACTORY)}")
+#END function

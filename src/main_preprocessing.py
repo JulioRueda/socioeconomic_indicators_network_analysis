@@ -3,10 +3,12 @@ import omegaconf
 from omegaconf import DictConfig
 import pandas as pd
 from pathlib import Path
-DATA_PATH = Path.cwd().parents[0] / "data"
+DATA_PATH = Path.cwd() / "data"
 import sys
 from preprocessing.mod_data_cleaning import make_cleaner
 from preprocessing.mod_embedding_creation import make_embedding
+from preprocessing.mod_stationary import make_stationary
+from preprocessing.mod_differences import make_differences
 #SEGUIMIENTO DE LOGS
 
 import logging
@@ -26,14 +28,21 @@ def run(cfg:DictConfig):
     df = pd.read_csv(cfg.raw_data_path)
     #END I/O operation
     
+    #Clean step
     cleaner = make_cleaner(**cfg.cleaner)
     cleaned_df = cleaner(df)
+    #Embedding step
     embedding_maker = make_embedding(**cfg.embedding) 
     df_emb     = embedding_maker(cleaned_df)
-    
+    # Classify step
+    stationary_maker = make_stationary()
+    df_est = stationary_maker(df_emb)
+    # Differences step
+    diff_maker = make_differences()
+    final_df = diff_maker(df_est)
 
     #I/O operations
-    df_emb.to_parquet(DATA_PATH / "processed" / "test_of_integration.parquet")
+    final_df.to_parquet(DATA_PATH / "processed" / "test_of_integration.parquet")
     #END I/O operation
 
 #END GENERAL TEMPLATE FOR PREPROCESSING

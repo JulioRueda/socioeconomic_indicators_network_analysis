@@ -4,7 +4,7 @@ cleaner:
   MIN_ROW: 1
   MIN_COL: 50
 
-
+raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_2.csv
 embedding:
   kind: language_model 
   selected_model: jinaai/jina-embeddings-v3

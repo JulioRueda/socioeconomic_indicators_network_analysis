@@ -26,6 +26,7 @@ def run(cfg:DictConfig):
     
     #I/O operation 
     df = pd.read_csv(cfg.raw_data_path)
+    df =df.sample(11) #just to test
     #END I/O operation
     
     #Clean step

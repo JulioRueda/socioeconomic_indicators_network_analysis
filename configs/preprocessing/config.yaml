@@ -5,7 +5,7 @@ cleaner:
   MIN_COL: 50
 
 
-embedding: 
+embedding:
+  kind: language_model 
   selected_model: jinaai/jina-embeddings-v3
   length_input: 8192
-  

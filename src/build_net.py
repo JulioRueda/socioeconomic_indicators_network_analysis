@@ -11,8 +11,9 @@ def get_components_matrix(matriz_adyacencia,threshold = 0.95):
     A = matriz_adyacencia.copy()
     A = A.fillna(0)
     A[A.abs() < threshold] = 0
-
-    np.fill_diagonal(A.values, 0)
+    arr = A.to_numpy(copy=True)
+    np.fill_diagonal(arr, 0)
+    A = pd.DataFrame(arr, index=A.index, columns=A.columns)
 
     G = nx.from_pandas_adjacency(A)
 

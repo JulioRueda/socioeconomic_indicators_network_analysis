@@ -47,7 +47,7 @@ FACTORY = {
 }
 
 #function
-def make_cleaner(kind: str, **params) -> EmbeddingStep:
+def make_embedding(kind: str, **params) -> EmbeddingStep:
     try:
         return FACTORY[kind](**params)
     except KeyError:

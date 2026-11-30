@@ -3,9 +3,10 @@ import omegaconf
 from omegaconf import DictConfig
 import pandas as pd
 from pathlib import Path
+DATA_PATH = Path.cwd().parents[0] / "data"
 import sys
 from preprocessing.mod_data_cleaning import make_cleaner
-
+from preprocessing.mod_embedding_creation import make_embedding
 #SEGUIMIENTO DE LOGS
 
 import logging
@@ -27,10 +28,12 @@ def run(cfg:DictConfig):
     
     cleaner = make_cleaner(**cfg.cleaner)
     cleaned_df = cleaner(df)
+    embedding_maker = make_embedding(**cfg.embedding) 
+    df_emb     = embedding_maker(cleaned_df)
     
 
     #I/O operations
-    
+    df_emb.to_parquet(DATA_PATH / "processed" / "test_of_integration.parquet")
     #END I/O operation
 
 #END GENERAL TEMPLATE FOR PREPROCESSING

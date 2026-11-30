@@ -1,8 +1,8 @@
 import pandas as pd 
 import numpy as np 
 import networkx as nx
-
-
+import warnings
+import unicodedata
 
 
 class SeriesIndicadores:
@@ -160,9 +160,3 @@ class SeriesIndicadores:
             print(resultado["describe_pct_columnas"].round(2).to_string())
 
         return resultado
-
-    
-
-    
-
-

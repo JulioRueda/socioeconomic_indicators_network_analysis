@@ -35,10 +35,10 @@ def run(cfg:DictConfig):
     embedding_maker = make_embedding(**cfg.embedding) 
     df_emb     = embedding_maker(cleaned_df)
     # Classify step
-    stationary_maker = make_stationary()
+    stationary_maker = make_stationary(kind=cfg.stationary.kind)
     df_est = stationary_maker(df_emb)
     # Differences step
-    diff_maker = make_differences()
+    diff_maker = make_differences(kind=cfg.difference.kind)
     final_df = diff_maker(df_est)
 
     #I/O operations

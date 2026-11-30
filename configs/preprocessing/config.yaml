@@ -9,3 +9,9 @@ embedding:
   kind: language_model 
   selected_model: jinaai/jina-embeddings-v3
   length_input: 8192
+
+stationary:
+  kind: adf_kpss
+
+difference:
+  kind: first_diff

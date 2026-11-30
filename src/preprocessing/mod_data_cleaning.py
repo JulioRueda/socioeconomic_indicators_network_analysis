@@ -60,7 +60,6 @@ class CleaningV1(DataCleaningStep):
         dz['serie'] = list(df[ANHOS].values)
         
         si = SeriesIndicadores(dz)
-
         si_limpio = si.limpiar_valores_nulos(min_fila=self.MIN_ROW, min_columna=self.MIN_COL)
         df_limpio = si_limpio.to_frame()   # columnas: indicador, serie (+ embedding si existía)
         

@@ -1,0 +1,11 @@
+
+cleaner:
+  kind: cleaningv1
+  MIN_ROW: 1
+  MIN_COL: 50
+
+
+embedding: 
+  selected_model: jinaai/jina-embeddings-v3
+  length_input: 8192
+  

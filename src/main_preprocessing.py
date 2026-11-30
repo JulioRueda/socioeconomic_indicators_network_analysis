@@ -4,7 +4,7 @@ from omegaconf import DictConfig
 import pandas as pd
 from pathlib import Path
 import sys
-
+from preprocessing.mod_data_cleaning import make_cleaner
 
 #SEGUIMIENTO DE LOGS
 
@@ -24,6 +24,9 @@ def run(cfg:DictConfig):
     #I/O operation 
     df = pd.read_csv(cfg.raw_data_path)
     #END I/O operation
+    
+    cleaner = make_cleaner(**cfg.cleaner)
+    cleaned_df = cleaner(df)
     
 
     #I/O operations

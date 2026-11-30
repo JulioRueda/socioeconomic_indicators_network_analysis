@@ -19,7 +19,7 @@ logging.basicConfig(
 #END SEGUIMIENTO DE LOGS
 
 #GENERAL TEMPLATE FOR PREPROCESSING
-@hydra()
+@hydra.main(config_path="../conf", config_name='config', version_base=None)
 def run(cfg:DictConfig):
     
     #I/O operation 

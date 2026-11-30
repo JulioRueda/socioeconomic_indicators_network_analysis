@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import logging
 import pandas as pd
+import numpy as np
 # complemento de loggings en el main_preprocessing.py
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ class DifferenceStep(ABC):
 #FACTORY
 
 class FirstDifferences(DifferenceStep):
-    def diferenciar_no_estacionarias(df: pd.DataFrame,
+    def diferenciar_no_estacionarias(self, df: pd.DataFrame,
                                  col_serie: str = "serie",
                                  col_estado: str = "clasificacion",
                                  etiqueta_no_estacionaria: str = "no estacionaria"

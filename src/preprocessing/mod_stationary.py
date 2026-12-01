@@ -97,6 +97,10 @@ class ADF_KPSS(StationaryStep):
     def transform(self, df):
         df = df.copy()
         
+        def es_constante(a, rtol=1e-10):
+            a = np.asarray(a, dtype=float)
+            return np.ptp(a) <= rtol * max(1.0, np.abs(a).mean())
+        mask_constante = df["serie"].apply(es_constante)
         # Limpiar series constantes
         mask_constante = df["serie"].apply(lambda a: np.all(a == a[0]))
         df_limpio = df[~mask_constante].reset_index(drop=True)

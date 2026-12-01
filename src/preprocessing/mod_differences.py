@@ -86,7 +86,17 @@ class FirstDifferences(DifferenceStep):
                                  col_estado = "estacionariedad",
                                  etiqueta_no_estacionaria = "no estacionaria"
                                  )
-        return df_diff
+        
+        def es_constante(a, rtol=1e-10):
+            a = np.asarray(a, dtype=float)
+            return np.ptp(a) <= rtol * max(1.0, np.abs(a).mean())
+        # Limpiar series constantes
+        mask_constante = df_diff["serie"].apply(es_constante)
+        df_limpio = df_diff[~mask_constante].reset_index(drop=True)
+        print(f"Eliminadas: {mask_constante.sum()} de {len(df_diff)}")
+        #end Limpiar series constantes
+        
+        return df_limpio
          
 #END FACTORY
 

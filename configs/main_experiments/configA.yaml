@@ -1,0 +1,12 @@
+experiment_name: "Result_A_v0_intento4"
+DB: "test_of_integration_bge"
+seed: 42
+sigma_max: null #no se requiere los otros valores porque miden cosas diferentes
+level: ninguno
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      DB: test_of_integration_bge, test_of_integration
+      seed: range(0,200) 
+      level: ninguno, exacto, unidad, transformacion, plantilla, tabla

@@ -1,13 +1,14 @@
 import pandas as pd 
 import numpy as np 
 import networkx as nx
-
 #paths requeridos
 from pathlib import Path
 import sys
 cwd = Path.cwd()
 SRC_PATH  = Path.cwd() / "src"
 DATA_PATH = Path.cwd()/ "data"
+from scipy.stats import spearmanr
+from sklearn.metrics import roc_auc_score
 #print(SRC_PATH)
 #print(DATA_PATH)
 
@@ -32,19 +33,48 @@ def run(cfg:DictConfig):
     with mlflow.start_run(run_name= f"{cfg.experiment_name}_{cfg.DB}_beta{cfg.BETA}_tol{cfg.ABS_TOL}"):
         
         
-        # Get data
+        #I/O operation
         df = pd.read_parquet(DATA_PATH / "processed" / f"{cfg.DB}_SERIES_EMB.parquet") 
+        #END I/O operation
         
+        
+
         #Calculate matrices 
         series_matrix = np.vstack(df.serie)
         M_tau = np.corrcoef(series_matrix)
         emb_matrix = np.vstack(df.embedding)
         M_sigma = cosine_similarity(emb_matrix)
         
+        def asociacion_sigma_rho(M_sigma, M_tau, umbrales=(0.5, 0.7, 0.8, 0.9, 0.95), top=0.01):
+            iu = np.triu_indices_from(M_sigma, k=1)          # solo pares i<j
+            s, r = M_sigma[iu], M_tau[iu]
+            ok = np.isfinite(s) & np.isfinite(r)             # por si quedó una serie constante
+            s, r = s[ok], r[ok]
+            a = np.abs(r)
+            out = {"assoc_n_pairs": s.size,
+                "assoc_spearman_rho": spearmanr(s, r)[0],
+                "assoc_spearman_absrho": spearmanr(s, a)[0]}
+            sel = s >= np.quantile(s, 1 - top)               # top 1% de similitud semántica
+            for t in umbrales:
+                y = a >= t
+                if y.sum() < 50:
+                    continue
+                out[f"assoc_auc_t{t}"] = roc_auc_score(y, s)
+                out[f"assoc_lift_t{t}"] = y[sel].mean() / y.mean()
+            return out
+        
+        mlflow.log_metrics(asociacion_sigma_rho(M_sigma, M_tau))
+        
+        
+        if cfg.normalization == "estandarizar":
+            M_tau   = (M_tau - M_tau.mean()) / M_tau.std()    
+            M_sigma = (M_sigma - M_sigma.mean()) / M_sigma.std()
+        mlflow.log_param("normalization", cfg.normalization)
         M = (1-cfg.BETA)*M_sigma + cfg.BETA*M_tau
         G, metricas, componentes, tamanhos = get_components_matrix(matriz_adyacencia=M, threshold=cfg.ABS_TOL)
         Gc = G.subgraph(componentes[0]).copy()
         G_pos, G_neg = divide_net(Gc)
+        
         
         
         #Communities

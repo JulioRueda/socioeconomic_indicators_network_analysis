@@ -1,0 +1,14 @@
+experiment_name: "Result_A_null_v0_intento1"
+
+DB: "test_of_integration_bge"
+seed_permutation: range(0,1000)
+
+sigma_max: null
+level: ninguno
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      DB: test_of_integration_bge, test_of_integration
+      level: ninguno, exacto, unidad, transformacion, plantilla, tabla

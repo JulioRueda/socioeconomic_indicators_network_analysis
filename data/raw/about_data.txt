@@ -1,0 +1,5 @@
+BD_GENERAL_2.csv es la base de datos de los primeros experimentos oficiales
+tiene los nombres de los indicadores con los marcadores de origen
+de base de datos
+
+BD_GENERAL_3.csv quita los marcadores y guiones. 

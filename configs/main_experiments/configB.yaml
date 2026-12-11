@@ -1,0 +1,16 @@
+experiment_name: "Result_B_v0_intento3"
+
+BETA: 1.0
+DB: "test_of_integration"
+level: ninguno
+DELTA: 0.005
+use_abs: true
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      DB: test_of_integration_bge, test_of_integration
+      BETA: 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0
+      DELTA: 0.005, 0.01, 0.05
+      level: ninguno, exacto, unidad, transformacion, plantilla, tabla

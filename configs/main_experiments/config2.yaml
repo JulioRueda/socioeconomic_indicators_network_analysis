@@ -1,0 +1,13 @@
+experiment_name: "synth_norm_effect_betatol_intento3"
+
+BETA: 1.0
+DB: "synthetic_indicators"
+ABS_TOL: 0.95
+normalization: sin_normalizar
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      ABS_TOL: range(0.00, 1.005, 0.1)
+      BETA: range(0.00, 1.005, 0.1)
+      normalization: sin_normalizar, estandarizar

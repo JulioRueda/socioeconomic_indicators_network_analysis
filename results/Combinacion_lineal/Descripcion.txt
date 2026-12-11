@@ -1,0 +1,6 @@
+Los resultados de esta carpeta corresponden a la ejecución realizada con la combinación lineal de las matrices de adyacencia temporal y semántica. Es decir la combinación lineal sin ninguna transformación de los valores, por ejemplo, a percentiles.
+Aquí también se consideraron los textos originales con la última parte de sus descripciones con el origen del archivo (BCRP, BANCO MUNDIAL, ETC).
+
+Este es el expname para recuperar los resultados de A: Result_A_v0_intento4
+Este results de mlflow tiene lo necesario para 
+recuperar los resultados de B. Result_B_test_96

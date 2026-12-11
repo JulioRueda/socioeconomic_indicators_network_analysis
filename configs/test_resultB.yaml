@@ -1,0 +1,18 @@
+# Barrido de 96 configuraciones para el Resultado B
+# Sustituye estos dos nombres por los identificadores de las bases de datos
+# definitivas del artículo, si son distintos.
+experiment_name: Result_B_test_96
+DB: test_of_integration
+BETA: 0.0
+DELTA: 0.005
+level: ninguno
+use_abs: true
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      DB: test_of_integration_bge,test_of_integration
+      BETA: 0.0,0.2,0.4,0.6,0.8,1.0
+      DELTA: 0.005,0.01
+      level: ninguno,exacto,unidad,transformacion

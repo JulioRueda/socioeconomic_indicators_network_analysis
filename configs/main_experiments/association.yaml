@@ -1,0 +1,12 @@
+
+experiment_name: "Prueba_medidas_asociacion"
+
+BETA: 1.0
+DB: "test_of_integration"
+ABS_TOL: 0.95
+normalization: sin_normalizar
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      ABS_TOL: 0.5

@@ -1,0 +1,185 @@
+import pandas as pd 
+import numpy as np 
+from pathlib import Path
+DATA_PATH = Path.cwd()/ "data"
+from scipy.stats import spearmanr
+from sklearn.metrics import roc_auc_score
+from sklearn.metrics.pairwise import cosine_similarity
+import mlflow
+import hydra
+import os 
+os.environ["HYDRA_FULL_ERROR"] = "1"
+os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
+from omegaconf import DictConfig, OmegaConf
+from normalizar_nombres import grupos_por_nombre, fuente_desde_nombre, seleccionar_variables_representativas
+
+
+
+
+
+def asociacion_sigma_rho(
+    M_sigma,
+    M_tau,
+    orig_id,
+    sigma_max=None,
+    umbrales=(0.5, 0.7, 0.8, 0.9, 0.95),
+    top=0.01
+):
+    # --------------------------------------------------
+    # 0. Validaciones
+    # --------------------------------------------------
+    M_sigma = np.asarray(M_sigma)
+    M_tau = np.asarray(M_tau)
+    orig_id = np.asarray(orig_id)
+
+    if M_sigma.ndim != 2 or M_sigma.shape[0] != M_sigma.shape[1]:
+        raise ValueError("M_sigma debe ser una matriz cuadrada.")
+
+    if M_tau.shape != M_sigma.shape:
+        raise ValueError("M_tau y M_sigma deben tener las mismas dimensiones.")
+
+    if orig_id.ndim != 1 or len(orig_id) != M_sigma.shape[0]:
+        raise ValueError("orig_id debe tener un identificador por nodo.")
+
+    if not 0 < top <= 1:
+        raise ValueError("top debe estar en el intervalo (0, 1].")
+
+    if sigma_max is not None and not np.isfinite(sigma_max):
+        raise ValueError("sigma_max debe ser finito o None.")
+
+    if any(not 0 <= t <= 1 for t in umbrales):
+        raise ValueError("Los umbrales deben estar entre 0 y 1.")
+
+    # --------------------------------------------------
+    # 1. Extraer pares únicos i < j
+    # --------------------------------------------------
+    iu = np.triu_indices_from(M_sigma, k=1)
+
+    s, r = M_sigma[iu], M_tau[iu]
+
+    valid = (
+        np.isfinite(s)
+        & np.isfinite(r)
+        & (orig_id[iu[0]] != orig_id[iu[1]])
+    )
+
+    ok = valid.copy()
+
+    # Excluir cuasi-duplicados semánticos, si corresponde
+    if sigma_max is not None:
+        ok &= s < sigma_max
+
+    s, r = s[ok], r[ok]
+
+    # --------------------------------------------------
+    # 2. Métricas generales de asociación
+    # --------------------------------------------------
+    a = np.abs(r)
+
+    out = {
+        "assoc_n_pairs": int(s.size),
+        "assoc_n_removed_sigma": int(valid.sum() - ok.sum()),
+        "assoc_spearman_rho": (
+            spearmanr(s, r)[0] if s.size >= 2 else np.nan
+        ),
+        "assoc_spearman_absrho": (
+            spearmanr(s, a)[0] if s.size >= 2 else np.nan
+        )
+    }
+
+    # --------------------------------------------------
+    # 3. Seleccionar top semántico
+    # --------------------------------------------------
+    if s.size == 0:
+        out["assoc_n_top1"] = 0
+
+        for t in umbrales:
+            out[f"assoc_n_strong_t{t}"] = 0
+            out[f"assoc_n_negative_t{t}"] = 0
+            out[f"assoc_prevalence_t{t}"] = np.nan
+            out[f"assoc_precision_top1_t{t}"] = np.nan
+            out[f"assoc_auc_t{t}"] = np.nan
+            out[f"assoc_lift_t{t}"] = np.nan
+
+        return out
+
+    n_top = max(1, int(np.ceil(s.size * top)))
+    idx_top = np.argpartition(s, -n_top)[-n_top:]
+
+    out["assoc_n_top1"] = int(n_top)
+
+    # --------------------------------------------------
+    # 4. Métricas para cada umbral temporal
+    # --------------------------------------------------
+    for t in umbrales:
+
+        # Etiqueta: relación temporal fuerte
+        y = a >= t
+
+        n_strong = int(y.sum())
+        n_negative = int((~y).sum())
+
+        prevalence = float(y.mean())
+        precision_top1 = float(y[idx_top].mean())
+
+        out[f"assoc_n_strong_t{t}"] = n_strong
+        out[f"assoc_n_negative_t{t}"] = n_negative
+        out[f"assoc_prevalence_t{t}"] = prevalence
+        out[f"assoc_precision_top1_t{t}"] = precision_top1
+
+        # AUC: requiere ambas clases
+        if n_strong > 0 and n_negative > 0:
+            out[f"assoc_auc_t{t}"] = roc_auc_score(y, s)
+        else:
+            out[f"assoc_auc_t{t}"] = np.nan
+
+        # Lift: independiente de la calculabilidad del AUC
+        out[f"assoc_lift_t{t}"] = (
+            precision_top1 / prevalence
+            if prevalence > 0
+            else np.nan
+        )
+
+    return out
+
+
+
+@hydra.main(config_path='configs', config_name='config', version_base=None)
+def run(cfg: DictConfig):
+    sigma_max = OmegaConf.select(cfg, "sigma_max", default=None)   # None = sin corte
+    mlflow.set_tracking_uri("file:./mlruns")
+    mlflow.set_experiment(cfg.experiment_name)
+    with mlflow.start_run(run_name=f"{cfg.experiment_name}_{cfg.DB}_smax{sigma_max}_seed{cfg.seed}"):
+
+        #I/O operation
+        df = pd.read_parquet(DATA_PATH / "processed" / f"{cfg.DB}_SERIES_EMB.parquet")
+        #END I/O operation
+        
+        # GROUPING
+        if cfg.level != "ninguno":
+            codes, resumen = grupos_por_nombre(df["indicador"], nivel=cfg.level)
+            df["codes"] = codes
+            df = seleccionar_variables_representativas(df)
+            #print(resumen)
+        # END GROUPING
+
+        # Remuestreo de nodos con reemplazo (antes de calcular las matrices)
+        rng = np.random.default_rng(cfg.seed)
+        idx = rng.integers(0, len(df), size=len(df))         # id original de cada fila remuestreada
+        df_b = df.iloc[idx]
+
+        #Calculate matrices
+        M_tau = np.corrcoef(np.vstack(df_b.serie))
+        M_sigma = cosine_similarity(np.vstack(df_b.embedding))
+
+        metrics = asociacion_sigma_rho(M_sigma, M_tau, orig_id=idx, sigma_max=sigma_max)
+        metrics["assoc_n_unique_nodes"] = len(np.unique(idx))   # esperado: ~63% de N
+        mlflow.log_param("grouping", cfg.level)
+        mlflow.log_param("seed", cfg.seed)
+        mlflow.log_param("dataset", cfg.DB)
+        mlflow.log_param("sigma_max", sigma_max)
+        mlflow.log_metrics(metrics)
+
+
+if __name__ == "__main__":
+    run()

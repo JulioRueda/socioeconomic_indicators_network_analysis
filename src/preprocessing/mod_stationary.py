@@ -110,10 +110,54 @@ class ADF_KPSS(StationaryStep):
         df_limpio['estacionariedad'] = df_limpio.serie.apply(self.clasificar_serie, errores='coerce')
         return df_limpio
 
+class DIFF_CLASSIFICATION(StationaryStep):
+  def clasificar_indicador_mejorado(row):
+    nombre = row['Indicador']
+    tiene_negativos = row['validacion_signo']
+    
+    if not isinstance(nombre, str):
+        return np.nan
+    nombre_lower = nombre.lower()
+    
+    # Palabras clave explícitas de tasas, porcentajes, inflaciones, o variaciones de volumen
+    tasa_keywords = ['tasa', 'rate', 'porcentaje', 'percentage', 'variación', 'variacion', 'change', '%', 'inflation', 'volume of']
+    # Palabras clave de balances/saldos/flujos netos
+    negativa_keywords = ['balance', 'saldo', 'déficit', 'deficit', 'superávit', 'superavit', 'neto', 'net', 'posición', 'posicion', 'estimate']
+    
+    # Regla 1: Si tiene palabras explícitas de tasas/variación, es clase B
+    if any(k in nombre_lower for k in tasa_keywords):
+        return 'B'
+    
+    # Regla 2: Si el texto indica que puede ser negativo, o de hecho contiene valores negativos empíricos, va a la clase C
+    if any(k in nombre_lower for k in negativa_keywords) or tiene_negativos == 1:
+        return 'C'
+        
+    # Regla 3: Por defecto, si no tiene negativos y no es tasa, es un nivel positivo (Clase A)
+    return 'A'
+
+      
+  def transform(self, df):
+        df = df.copy()
+        
+        def es_constante(a, rtol=1e-10):
+            a = np.asarray(a, dtype=float)
+            return np.ptp(a) <= rtol * max(1.0, np.abs(a).mean())
+        mask_constante = df["serie"].apply(es_constante)
+        # Limpiar series constantes
+        mask_constante = df["serie"].apply(lambda a: np.all(a == a[0]))
+        df_limpio = df[~mask_constante].reset_index(drop=True)
+        print(f"Eliminadas: {mask_constante.sum()} de {len(df)}")
+        #end Limpiar series constantes
+        
+        df_limpio['Clasificacion_Mejorada'] = df_limpio.apply(self.clasificar_indicador_mejorado, axis=1)
+        return df_limpio
+
+
 #END FACTORY
 
 FACTORY = {
     "adf_kpss" : ADF_KPSS,
+    "diff_classification": DIFF_CLASSIFICATION,
 }
 
 #function

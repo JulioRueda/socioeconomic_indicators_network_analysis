@@ -98,10 +98,40 @@ class FirstDifferences(DifferenceStep):
         
         return df_limpio
          
+class SelecDiff(DifferenceStep):
+
+    def diferenciacion_selectiva(row):
+      serie = np.array(row['serie'], dtype=float)
+      clase = row['Clasificacion_Mejorada']
+      if clase == 'A':
+        # Para evitar valores <= 0 en el logaritmo natural, reemplazamos por un valor mínimo positivo
+        serie_segura = np.where(serie <= 0, 1e-9, serie)
+        log_serie = np.log(serie_segura)
+        return np.diff(log_serie)
+      else: 
+          # Para clases B y C, aplicamos primeras diferencias
+          return np.diff(serie)
+
+    def transform(self, df):
+        df = df.copy() 
+        df_diff = df.apply(self.diferenciacion_selectiva, axis=1)
+        
+        def es_constante(a, rtol=1e-10):
+            a = np.asarray(a, dtype=float)
+            return np.ptp(a) <= rtol * max(1.0, np.abs(a).mean())
+        # Limpiar series constantes
+        mask_constante = df_diff["serie"].apply(es_constante)
+        df_limpio = df_diff[~mask_constante].reset_index(drop=True)
+        print(f"Eliminadas: {mask_constante.sum()} de {len(df_diff)}")
+        #end Limpiar series constantes
+        
+        return df_limpio
+         
 #END FACTORY
 
 FACTORY = {
     "first_diff": FirstDifferences,
+    "selec_diff": SelecDiff,
 }
 
 # function 

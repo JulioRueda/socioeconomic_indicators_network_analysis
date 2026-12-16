@@ -41,8 +41,8 @@ def run(cfg:DictConfig):
     diff_maker = make_differences(kind=cfg.difference.kind)
     final_df = diff_maker(df_est)
 
-    #I/O operations
-    final_df.to_parquet(DATA_PATH / "processed" / "test_of_integration.parquet")
+       #I/O operations
+    final_df.to_parquet( rf"/content/drive/{cfg.cleaner.kind}_{cfg.embedding.selected_model[:3]}_{cfg.stationary.kind}_test_of_integration.parquet")
     #END I/O operation
 
 #END GENERAL TEMPLATE FOR PREPROCESSING

@@ -45,7 +45,6 @@ class CleaningV1(DataCleaningStep):
       
     def transform(self, df):
         df = df.copy()
-        df.reset_index()
         ANHOS = [str(y) for y in range(1960, 2029)]
         for col in ANHOS:
             if col != 'Embedding':
@@ -75,7 +74,6 @@ class CleaningV2(DataCleaningStep):
       
     def transform(self, df):
         df = df.copy()
-        df.reset_index()
         ANHOS = [str(y) for y in range(1960, 2029)]
         for col in ANHOS:
             if col != 'Embedding':

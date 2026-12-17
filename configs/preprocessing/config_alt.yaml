@@ -6,7 +6,7 @@ cleaner1:
 
 cleaner2:
   kind: cleaningV2
-  opcion_cleaning: sin_20_21
+  opcion_cleaning: ninguno
 
 raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv
 embedding:
@@ -25,5 +25,5 @@ hydra:
   sweeper:
     params:
       raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv, /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_2.csv
-      embedding.selected_model:  BAAI/bge-m3 #jinaai/jina-embeddings-v3,
+      embedding.selected_model:  jinaai/jina-embeddings-v3 #,BAAI/bge-m3 #
       

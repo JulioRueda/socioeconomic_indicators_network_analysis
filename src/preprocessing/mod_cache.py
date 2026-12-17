@@ -11,7 +11,22 @@ log = logging.getLogger(__name__)
 
 EMBEDDING_VERSION = "1"
 
+def _to_bytes(x) -> bytes:
+    if isinstance(x, np.ndarray):
+        if x.dtype == object:
+            return repr((x.shape, [_to_bytes(v) for v in x.ravel()])).encode()
+        return f"{x.dtype}{x.shape}".encode() + x.tobytes()
+    return repr(x).encode()
 
+
+def _hash_df(h, df: pd.DataFrame) -> None:
+    for value in df.index:
+        h.update(repr(value).encode())
+    for i in range(df.shape[1]):
+        for value in df.iloc[:, i]:
+            b = _to_bytes(value)
+            h.update(len(b).to_bytes(8, "little"))
+            h.update(b)
 def _cache_key(df: pd.DataFrame, cfg_emb: DictConfig) -> str:
     meta = {
         "config": OmegaConf.to_container(cfg_emb, resolve=True),
@@ -21,7 +36,7 @@ def _cache_key(df: pd.DataFrame, cfg_emb: DictConfig) -> str:
     }
     h = hashlib.sha256()
     h.update(json.dumps(meta, sort_keys=True).encode())
-    h.update(pd.util.hash_pandas_object(df, index=True).values.tobytes())
+    _hash_df(h, df)
     return h.hexdigest()[:16]
 
 

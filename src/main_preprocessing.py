@@ -9,6 +9,9 @@ from preprocessing.mod_data_cleaning import make_cleaner
 from preprocessing.mod_embedding_creation import make_embedding
 from preprocessing.mod_stationary import make_stationary
 from preprocessing.mod_differences import make_differences
+
+from hydra.utils import to_absolute_path
+from preprocessing.mod_cache import cached_embedding
 #SEGUIMIENTO DE LOGS
 
 import logging
@@ -29,11 +32,18 @@ def run(cfg:DictConfig):
     #END I/O operation
     
     #Clean step
-    cleaner = make_cleaner(**cfg.cleaner)
+    cleaner = make_cleaner(**cfg.cleaner1)
     cleaned_df = cleaner(df)
     #Embedding step
-    embedding_maker = make_embedding(**cfg.embedding) 
-    df_emb     = embedding_maker(cleaned_df)
+    df_emb = cached_embedding(
+        cleaned_df,
+        cfg.embedding,
+        make_embedding,
+        cache_dir=Path(to_absolute_path("data/cache/embeddings")),
+    )
+    #Clean step
+    cleaner = make_cleaner(**cfg.cleaner2)
+    df_emb = cleaner(df_emb)
     # Classify step
     stationary_maker = make_stationary(kind=cfg.stationary.kind)
     df_est = stationary_maker(df_emb)
@@ -42,7 +52,7 @@ def run(cfg:DictConfig):
     final_df = diff_maker(df_est)
 
        #I/O operations
-    final_df.to_parquet( rf"/content/drive/MyDrive/{cfg.cleaner.kind}_{cfg.embedding.selected_model[:3]}_{cfg.stationary.kind}_test_of_integration.parquet")
+    final_df.to_parquet( rf"/content/drive/MyDrive/{cfg.raw_data_path[-16:-4]}_{cfg.cleaner1.kind}_{cfg.embedding.selected_model[:3]}_{cfg.cleaner2.kind}_{cfg.stationary.kind}_test_of_integration.parquet")
     #END I/O operation
 
 #END GENERAL TEMPLATE FOR PREPROCESSING

@@ -15,15 +15,15 @@ embedding:
   length_input: 8192
 
 stationary:
-  kind: adf_kpss
+  kind: diff_classification
 
 difference:
-  kind: first_diff
+  kind: selec_diff
 
 hydra:
   mode: MULTIRUN
   sweeper:
     params:
       raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv, /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_2.csv
-      embedding.selected_model:  jinaai/jina-embeddings-v3 #,BAAI/bge-m3 #
-      
+      embedding.selected_model:  jinaai/jina-embeddings-v3, BAAI/bge-m3
+      cleaner2.opcion_cleaning: ninguno, sin_20_21

@@ -42,7 +42,7 @@ def run(cfg:DictConfig):
     final_df = diff_maker(df_est)
 
        #I/O operations
-    final_df.to_parquet( rf"/content/drive/{cfg.cleaner.kind}_{cfg.embedding.selected_model[:3]}_{cfg.stationary.kind}_test_of_integration.parquet")
+    final_df.to_parquet( rf"/content/drive/MyDrive/{cfg.cleaner.kind}_{cfg.embedding.selected_model[:3]}_{cfg.stationary.kind}_test_of_integration.parquet")
     #END I/O operation
 
 #END GENERAL TEMPLATE FOR PREPROCESSING

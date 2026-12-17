@@ -3,6 +3,7 @@ import numpy as np
 from pathlib import Path
 DATA_PATH = Path.cwd()/ "data"
 from scipy.stats import spearmanr
+from sklearn.metrics import roc_auc_score, average_precision_score
 from sklearn.metrics import roc_auc_score
 from sklearn.metrics.pairwise import cosine_similarity
 import mlflow
@@ -98,6 +99,7 @@ def asociacion_sigma_rho(
             out[f"assoc_n_negative_t{t}"] = 0
             out[f"assoc_prevalence_t{t}"] = np.nan
             out[f"assoc_precision_top1_t{t}"] = np.nan
+            out[f"assoc_pr_auc_t{t}"] = np.nan
             out[f"assoc_auc_t{t}"] = np.nan
             out[f"assoc_lift_t{t}"] = np.nan
 
@@ -133,6 +135,11 @@ def asociacion_sigma_rho(
         else:
             out[f"assoc_auc_t{t}"] = np.nan
 
+        # PR-AUC                                  
+        out[f"assoc_pr_auc_t{t}"] = (
+            average_precision_score(y, s) if n_strong > 0 else np.nan
+        )
+
         # Lift: independiente de la calculabilidad del AUC
         out[f"assoc_lift_t{t}"] = (
             precision_top1 / prevalence
@@ -164,10 +171,12 @@ def run(cfg: DictConfig):
         # END GROUPING
 
         # Remuestreo de nodos con reemplazo (antes de calcular las matrices)
-        rng = np.random.default_rng(cfg.seed)
-        idx = rng.integers(0, len(df), size=len(df))         # id original de cada fila remuestreada
+        if cfg.get("bootstrap", True):
+            rng = np.random.default_rng(cfg.seed)
+            idx = rng.integers(0, len(df), size=len(df))
+        else:
+            idx = np.arange(len(df))   # estimación puntual
         df_b = df.iloc[idx]
-
         #Calculate matrices
         M_tau = np.corrcoef(np.vstack(df_b.serie))
         M_sigma = cosine_similarity(np.vstack(df_b.embedding))

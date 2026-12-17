@@ -5,7 +5,8 @@ cleaner1:
   MIN_COL: 50
 
 cleaner2:
-  kind: ninguno
+  kind: cleaningV2
+  opcion_cleaning: ninguno
 
 raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv
 embedding:

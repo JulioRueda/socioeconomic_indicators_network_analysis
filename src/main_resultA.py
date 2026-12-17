@@ -6,6 +6,7 @@ from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score, average_precision_score
 from sklearn.metrics import roc_auc_score
 from sklearn.metrics.pairwise import cosine_similarity
+from scipy.stats import spearmanr
 import mlflow
 import hydra
 import os 
@@ -178,11 +179,17 @@ def run(cfg: DictConfig):
             idx = np.arange(len(df))   # estimación puntual
         df_b = df.iloc[idx]
         #Calculate matrices
-        M_tau = np.corrcoef(np.vstack(df_b.serie))
+        if cfg.time_correlation == "pearson":
+            M_tau = np.corrcoef(np.vstack(df_b.serie))
+        elif cfg.time_correlation == "spearman":
+            datos = np.vstack(df_b['serie'].values)
+            # y devuelve una tupla (matriz_correlacion, p_valores)
+            M_tau, _ = spearmanr(datos, axis=1)
         M_sigma = cosine_similarity(np.vstack(df_b.embedding))
 
         metrics = asociacion_sigma_rho(M_sigma, M_tau, orig_id=idx, sigma_max=sigma_max)
         metrics["assoc_n_unique_nodes"] = len(np.unique(idx))   # esperado: ~63% de N
+        mlflow.log_param("time_cor", cfg.time_correlation)
         mlflow.log_param("grouping", cfg.level)
         mlflow.log_param("seed", cfg.seed)
         mlflow.log_param("dataset", cfg.DB)

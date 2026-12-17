@@ -148,7 +148,14 @@ class DIFF_CLASSIFICATION(StationaryStep):
         df_limpio = df[~mask_constante].reset_index(drop=True)
         print(f"Eliminadas: {mask_constante.sum()} de {len(df)}")
         #end Limpiar series constantes
-        
+        def comprobar_negativos_fila(fila):
+            # Convertir el array de la columna "serie" a numérico (los no convertibles pasan a NaN)
+            valores = pd.to_numeric(pd.Series(fila["serie"]), errors="coerce")
+            # Si hay algún valor negativo devuelve 1, de lo contrario 0
+            return int((valores < 0).any())
+
+        # Aplicar la función fila por fila en el DataFrame
+        df['validacion_signo'] = df.apply(comprobar_negativos_fila, axis=1)
         df_limpio['Clasificacion_Mejorada'] = df_limpio.apply(self.clasificar_indicador_mejorado, axis=1)
         return df_limpio
 

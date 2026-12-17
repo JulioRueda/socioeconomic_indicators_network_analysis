@@ -3,6 +3,7 @@ DB: "test_of_integration_bge"
 seed: 42
 sigma_max: null #no se requiere los otros valores porque miden cosas diferentes
 level: ninguno
+time_correlation: pearson
 hydra:
   mode: MULTIRUN
   sweeper:

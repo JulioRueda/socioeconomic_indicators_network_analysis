@@ -111,7 +111,7 @@ class ADF_KPSS(StationaryStep):
         return df_limpio
 
 class DIFF_CLASSIFICATION(StationaryStep):
-  def clasificar_indicador_mejorado(row):
+  def clasificar_indicador_mejorado(self, row):
     nombre = row['Indicador']
     tiene_negativos = row['validacion_signo']
     

@@ -24,5 +24,5 @@ hydra:
   sweeper:
     params:
       raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv, /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_2.csv
-      embedding.selected_model: jinaai/jina-embeddings-v3, BAAI/bge-m3
+      embedding.selected_model:  BAAI/bge-m3 #jinaai/jina-embeddings-v3,
       

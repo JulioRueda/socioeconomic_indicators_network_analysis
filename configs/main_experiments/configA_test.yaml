@@ -1,8 +1,9 @@
-experiment_name: "Result_Atest_v0_intento1"
+experiment_name: "Result_Atest_v0_intento2"
 DB: "test_of_integration_bge"
 seed: 42
 sigma_max: null #no se requiere los otros valores porque miden cosas diferentes
 level: ninguno
+time_correlation: pearson
 bootstrap: false
 hydra:
   mode: MULTIRUN
@@ -11,3 +12,4 @@ hydra:
       DB: BD_general_3_cleaningv1_jin_ninguno_adf_kpss_test_of_integration, BD_general_3_cleaningv1_BAA_ninguno_adf_kpss_test_of_integration, BD_general_2_cleaningv1_BAA_ninguno_adf_kpss_test_of_integration 
       #seed: range(0,200) 
       level: ninguno, exacto, unidad
+      time_correlation: pearson, spearman

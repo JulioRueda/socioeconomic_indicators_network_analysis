@@ -155,7 +155,7 @@ class DIFF_CLASSIFICATION(StationaryStep):
             return int((valores < 0).any())
 
         # Aplicar la función fila por fila en el DataFrame
-        df['validacion_signo'] = df.apply(comprobar_negativos_fila, axis=1)
+        df_limpio['validacion_signo'] = df_limpio.apply(comprobar_negativos_fila, axis=1)
         df_limpio['Clasificacion_Mejorada'] = df_limpio.apply(self.clasificar_indicador_mejorado, axis=1)
         return df_limpio
 

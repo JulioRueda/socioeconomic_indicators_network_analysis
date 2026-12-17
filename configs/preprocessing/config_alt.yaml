@@ -15,3 +15,9 @@ stationary:
 
 difference:
   kind: first_diff
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      embedding.selected_model: jinaai/jina-embeddings-v3, BAAI/bge-m3

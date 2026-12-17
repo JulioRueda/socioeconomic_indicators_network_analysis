@@ -1,8 +1,11 @@
 
-cleaner:
+cleaner1:
   kind: cleaningv1
   MIN_ROW: 1
   MIN_COL: 50
+
+cleaner2:
+  kind: ninguno
 
 raw_data_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv
 embedding:
@@ -20,4 +23,6 @@ hydra:
   mode: MULTIRUN
   sweeper:
     params:
+      raw_dara_path: /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_3.csv, /content/socioeconomic_indicators_network_analysis/data/raw/BD_general_2.csv
       embedding.selected_model: jinaai/jina-embeddings-v3, BAAI/bge-m3
+      

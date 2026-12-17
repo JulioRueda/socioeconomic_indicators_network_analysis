@@ -45,6 +45,7 @@ class CleaningV1(DataCleaningStep):
       
     def transform(self, df):
         df = df.copy()
+        df.reset_index()
         ANHOS = [str(y) for y in range(1960, 2029)]
         for col in ANHOS:
             if col != 'Embedding':
@@ -58,6 +59,7 @@ class CleaningV1(DataCleaningStep):
         dz = pd.DataFrame()
         dz['indicador'] = df['Indicador']
         dz['serie'] = list(df[ANHOS].values)
+        dz['index'] = df['index']
         
         si = SeriesIndicadores(dz)
         si_limpio = si.limpiar_valores_nulos(min_fila=self.MIN_ROW, min_columna=self.MIN_COL)

@@ -42,7 +42,7 @@ def run(cfg:DictConfig):
         cache_dir=Path(to_absolute_path("data/cache/embeddings")),
     )
     #Clean step
-    cleaner = make_cleaner(**cfg.cleaner2.kind)
+    cleaner = make_cleaner(**cfg.cleaner2)
     df_emb = cleaner(df_emb)
     # Classify step
     stationary_maker = make_stationary(kind=cfg.stationary.kind)

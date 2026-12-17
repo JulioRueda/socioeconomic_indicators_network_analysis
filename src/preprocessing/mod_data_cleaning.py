@@ -67,37 +67,20 @@ class CleaningV1(DataCleaningStep):
 class CleaningV2(DataCleaningStep):
     
     #Inicializador
-    def __init__(self, MIN_ROW, MIN_COL):
+    def __init__(self, opcion_cleaning):
         #aquí van solo los parámetros especificos de esta clase
-      self.MIN_ROW = MIN_ROW
-      self.MIN_COL = MIN_COL
+      self.opcion_cleaning = opcion_cleaning
       
     def transform(self, df):
-        df = df.copy()
-        ANHOS = [str(y) for y in range(1960, 2029)]
-        for col in ANHOS:
-            if col != 'Embedding':
-                try:
-                        df[col] = df[col].str.replace(",", "", regex=False)
-                        df[col] = df[col].str.replace(" ", "", regex=False)
-                except:
-                        pass
-            
-            df[col] = df[col].replace({'n.d.':np.nan})
-        dz = pd.DataFrame()
-        dz['indicador'] = df['Indicador']
-        dz['serie'] = list(df[ANHOS].values)
-        
-        si = SeriesIndicadores(dz)
-        si_limpio = si.limpiar_valores_nulos(min_fila=self.MIN_ROW, min_columna=self.MIN_COL)
-        df_limpio = si_limpio.to_frame()   # columnas: indicador, serie (+ embedding si existía)
-        
-        def sin_2021(row):
-          serie = np.array(row['serie'], dtype=float)
-          serie = np.delete(serie, [20, 21])
-          return serie
-        df_limpio['serie'] = df_limpio.apply(sin_2021, axis=1)
-        return df_limpio
+        if self.opcion_cleaning == "sin_20_21":
+            def sin_2021(row):
+              serie = np.array(row['serie'], dtype=float)
+              serie = np.delete(serie, [20, 21])
+              return serie
+            df_limpio['serie'] = df_limpio.apply(sin_2021, axis=1)
+            return df_limpio
+        else:
+            return df
 #END FACTORY OPTIONS
 #---------------------------------------------------------
 FACTORY = {

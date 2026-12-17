@@ -112,7 +112,7 @@ class ADF_KPSS(StationaryStep):
 
 class DIFF_CLASSIFICATION(StationaryStep):
   def clasificar_indicador_mejorado(self, row):
-    nombre = row['Indicador']
+    nombre = row['indicador']
     tiene_negativos = row['validacion_signo']
     
     if not isinstance(nombre, str):

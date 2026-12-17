@@ -113,18 +113,19 @@ class SelecDiff(DifferenceStep):
           return np.diff(serie)
 
     def transform(self, df):
-        df = df.copy() 
-        df_diff = df.apply(self.diferenciacion_selectiva, axis=1)
-        
+        df = df.copy()
+        df["serie"] = df.apply(self.diferenciacion_selectiva, axis=1)
+    
         def es_constante(a, rtol=1e-10):
             a = np.asarray(a, dtype=float)
+            a = a[~np.isnan(a)]
+            if a.size == 0:
+                return True
             return np.ptp(a) <= rtol * max(1.0, np.abs(a).mean())
-        # Limpiar series constantes
-        mask_constante = df_diff["serie"].apply(es_constante)
-        df_limpio = df_diff[~mask_constante].reset_index(drop=True)
-        print(f"Eliminadas: {mask_constante.sum()} de {len(df_diff)}")
-        #end Limpiar series constantes
-        
+    
+        mask_constante = df["serie"].apply(es_constante)
+        df_limpio = df[~mask_constante].reset_index(drop=True)
+        print(f"Eliminadas: {mask_constante.sum()} de {len(df)}")
         return df_limpio
          
 #END FACTORY

@@ -100,7 +100,7 @@ class FirstDifferences(DifferenceStep):
          
 class SelecDiff(DifferenceStep):
 
-    def diferenciacion_selectiva(row):
+    def diferenciacion_selectiva(self, row):
       serie = np.array(row['serie'], dtype=float)
       clase = row['Clasificacion_Mejorada']
       if clase == 'A':

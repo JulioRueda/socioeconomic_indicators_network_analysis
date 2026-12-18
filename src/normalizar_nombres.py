@@ -247,20 +247,15 @@ def pares_excluidos(codes):
 def seleccionar_variables_representativas(
     df,
     col_code="codes",
-    col_nombre="indicador",
     col_serie="serie",
-    col_estacionariedad="estacionariedad",
-    col_diferenciada="diferenciada",
     pesos=None
 ):
     """
     Selecciona una variable representativa por cada grupo (code).
 
     Criterios:
-    1. Estacionariedad.
-    2. No necesitar diferenciación.
-    3. Menor cantidad de valores faltantes.
-    4. Mayor variabilidad de la serie.
+    1. Menor cantidad de valores faltantes.
+    2. Mayor variabilidad de la serie.
 
     Devuelve un DataFrame con una fila por code.
     """
@@ -269,64 +264,34 @@ def seleccionar_variables_representativas(
 
     if pesos is None:
         pesos = {
-            "estacionaria": 4,
-            "no_diferenciada": 3,
             "datos_completos": 2,
             "variabilidad": 1
         }
 
     def calcular_puntaje(row):
-
-        score = 0
-
-        # 1. Preferir series estacionarias
-        if str(row[col_estacionariedad]).lower() == "estacionaria":
-            score += pesos["estacionaria"]
-
-        # 2. Preferir series que no necesitan diferenciación
-        if row[col_diferenciada] == False:
-            score += pesos["no_diferenciada"]
-
-        # 3. Evaluar disponibilidad y variabilidad
+        score = 0.0
         serie = row[col_serie]
 
         if isinstance(serie, (list, np.ndarray, pd.Series)):
-            serie = pd.to_numeric(
-                pd.Series(serie), errors="coerce"
-            ).dropna()
+            validos = pd.to_numeric(pd.Series(serie), errors="coerce").dropna()
 
-            if len(serie) > 0:
+            if len(validos) > 0:
                 # Proporción de datos válidos
-                total = len(row[col_serie])
-                proporcion = len(serie) / total if total > 0 else 0
-
+                total = len(serie)
+                proporcion = len(validos) / total if total > 0 else 0
                 score += pesos["datos_completos"] * proporcion
 
-                # Variabilidad de la serie
-                cv = serie.std() / (abs(serie.mean()) + 1e-8)
-
-                # Evitar que valores extremos dominen el puntaje
+                # Variabilidad (coeficiente de variación acotado con tanh)
+                cv = validos.std() / (abs(validos.mean()) + 1e-8)
                 score += pesos["variabilidad"] * np.tanh(abs(cv))
 
         return score
 
-    # Calcular puntaje de cada variable
-    df["score_representatividad"] = df.apply(
-        calcular_puntaje, axis=1
-    )
+    df["score_representatividad"] = df.apply(calcular_puntaje, axis=1)
 
-    # Seleccionar la variable con mayor puntaje por code
-    indices = (
-        df.groupby(col_code)["score_representatividad"]
-        .idxmax()
-    )
+    indices = df.groupby(col_code)["score_representatividad"].idxmax()
 
-    resultado = df.loc[indices].copy()
-
-    # Eliminar columna auxiliar
-    resultado = resultado.drop(
-        columns=["score_representatividad"]
-    )
+    resultado = df.loc[indices].drop(columns=["score_representatividad"])
 
     return resultado.reset_index(drop=True)
 

@@ -79,8 +79,8 @@ class CleaningV2(DataCleaningStep):
               serie = np.array(row['serie'], dtype=float)
               serie = np.delete(serie, [20, 21])
               return serie
-            df_limpio['serie'] = df.apply(sin_2021, axis=1)
-            return df_limpio
+            df['serie'] = df.apply(sin_2021, axis=1)
+            return df
         else:
             return df
 #END FACTORY OPTIONS

@@ -1,4 +1,4 @@
-experiment_name: "Result_Atest_v0_intento2"
+experiment_name: "Result_Atest_v1_intento1"
 DB: "test_of_integration_bge"
 seed: 42
 sigma_max: null #no se requiere los otros valores porque miden cosas diferentes

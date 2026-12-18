@@ -11,5 +11,5 @@ hydra:
     params:
       DB: BD_general_2_cleaningv1_jin_ninguno_adf_kpss_test_of_integration #, BD_general_2_cleaningv1_jin_ninguno_diff_classification_test_of_integration, BD_general_2_cleaningv1_jin_sin_20_21_diff_classification_test_of_integration,BD_general_2_cleaningv1_BAA_ninguno_adf_kpss_test_of_integration, BD_general_2_cleaningv1_BAA_ninguno_diff_classification_test_of_integration, BD_general_2_cleaningv1_BAA_sin_20_21_diff_classification_test_of_integration 
       seed: range(0,200) 
-      level: ninguno, exacto, unidad
-      time_correlation: pearson, spearman
+      level: ninguno, exacto, unidad, transformacion, plantilla, tabla
+      time_correlation: pearson

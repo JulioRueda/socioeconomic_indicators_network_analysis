@@ -25,7 +25,7 @@ def asociacion_sigma_rho(
     orig_id,
     sigma_max=None,
     umbrales=(0.5, 0.7, 0.8, 0.9, 0.95),
-    top=0.01
+    tops=(0.01, 0.05)
 ):
     # --------------------------------------------------
     # 0. Validaciones
@@ -43,8 +43,8 @@ def asociacion_sigma_rho(
     if orig_id.ndim != 1 or len(orig_id) != M_sigma.shape[0]:
         raise ValueError("orig_id debe tener un identificador por nodo.")
 
-    if not 0 < top <= 1:
-        raise ValueError("top debe estar en el intervalo (0, 1].")
+    if any(not 0 < p <= 1 for p in tops):
+        raise ValueError("Cada valor de tops debe estar en el intervalo (0, 1].")
 
     if sigma_max is not None and not np.isfinite(sigma_max):
         raise ValueError("sigma_max debe ser finito o None.")
@@ -93,23 +93,28 @@ def asociacion_sigma_rho(
     # 3. Seleccionar top semántico
     # --------------------------------------------------
     if s.size == 0:
-        out["assoc_n_top1"] = 0
+        for p in tops:
+            out[f"assoc_n_top{p*100:g}"] = 0
 
         for t in umbrales:
             out[f"assoc_n_strong_t{t}"] = 0
             out[f"assoc_n_negative_t{t}"] = 0
             out[f"assoc_prevalence_t{t}"] = np.nan
-            out[f"assoc_precision_top1_t{t}"] = np.nan
+            for p in tops:
+                out[f"assoc_precision_top{p*100:g}_t{t}"] = np.nan
+                out[f"assoc_recall_top{p*100:g}_t{t}"] = np.nan
             out[f"assoc_pr_auc_t{t}"] = np.nan
             out[f"assoc_auc_t{t}"] = np.nan
             out[f"assoc_lift_t{t}"] = np.nan
 
         return out
 
-    n_top = max(1, int(np.ceil(s.size * top)))
-    idx_top = np.argpartition(s, -n_top)[-n_top:]
-
-    out["assoc_n_top1"] = int(n_top)
+    idx_tops = {}
+    for p in tops:
+        k = f"{p*100:g}"   # 0.01 -> "1", 0.05 -> "5"
+        n_top = max(1, int(np.ceil(s.size * p)))
+        idx_tops[k] = (n_top, np.argpartition(s, -n_top)[-n_top:])
+        out[f"assoc_n_top{k}"] = int(n_top)
 
     # --------------------------------------------------
     # 4. Métricas para cada umbral temporal
@@ -123,12 +128,21 @@ def asociacion_sigma_rho(
         n_negative = int((~y).sum())
 
         prevalence = float(y.mean())
-        precision_top1 = float(y[idx_top].mean())
 
         out[f"assoc_n_strong_t{t}"] = n_strong
         out[f"assoc_n_negative_t{t}"] = n_negative
         out[f"assoc_prevalence_t{t}"] = prevalence
-        out[f"assoc_precision_top1_t{t}"] = precision_top1
+
+        # Precisión y exhaustividad (recall) en cada top
+        for k, (n_top, idx_top) in idx_tops.items():
+            tp = int(y[idx_top].sum())
+            out[f"assoc_precision_top{k}_t{t}"] = tp / n_top
+            out[f"assoc_recall_top{k}_t{t}"] = (
+                tp / n_strong if n_strong > 0 else np.nan
+            )
+
+        # Lift original (se calcula con el primer top de la lista, 1 % por defecto)
+        precision_top1 = out[f"assoc_precision_top{next(iter(idx_tops))}_t{t}"]
 
         # AUC: requiere ambas clases
         if n_strong > 0 and n_negative > 0:

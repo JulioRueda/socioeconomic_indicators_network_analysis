@@ -9,6 +9,6 @@ hydra:
   mode: MULTIRUN
   sweeper:
     params:
-      DB: BD_general_3_cleaningv1_jin_ninguno_diff_classification_of_integration, BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration
+      DB: BD_general_3_cleaningv1_jin_ninguno_diff_classification_test_of_integration, BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration
       seed: range(0,200) 
       level: ninguno, exacto, unidad, transformacion, plantilla, tabla

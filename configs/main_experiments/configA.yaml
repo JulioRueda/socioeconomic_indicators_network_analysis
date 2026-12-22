@@ -1,13 +1,14 @@
-experiment_name: "Result_A_v0_intento4"
+experiment_name: "Result_A_v0_DB3_intento1"
 DB: "test_of_integration_bge"
 seed: 42
 sigma_max: null #no se requiere los otros valores porque miden cosas diferentes
 level: ninguno
 time_correlation: pearson
+bootstrap: true
 hydra:
   mode: MULTIRUN
   sweeper:
     params:
-      DB: test_of_integration_bge, test_of_integration
+      DB: BD_general_3_cleaningv1_jin_ninguno_diff_classification_of_integration, BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration
       seed: range(0,200) 
       level: ninguno, exacto, unidad, transformacion, plantilla, tabla

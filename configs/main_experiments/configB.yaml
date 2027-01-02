@@ -1,4 +1,4 @@
-experiment_name: "Result_B_v0_intento3"
+experiment_name: "Result_B_v2_intento1"
 
 BETA: 1.0
 DB: "test_of_integration"
@@ -10,7 +10,7 @@ hydra:
   mode: MULTIRUN
   sweeper:
     params:
-      DB: test_of_integration_bge, test_of_integration
+      DB: BD_general_3_cleaningv1_jin_ninguno_diff_classification_test_of_integration, BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration
       BETA: 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0
       DELTA: 0.005, 0.01, 0.05
       level: ninguno, exacto, unidad, transformacion, plantilla, tabla

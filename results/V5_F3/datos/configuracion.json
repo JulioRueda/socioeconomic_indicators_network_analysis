@@ -1,0 +1,61 @@
+{
+  "experiment_name": "V5_F3_particiones",
+  "embeddings": {
+    "Jina": "BD_general_3_cleaningv1_jin_ninguno_diff_classification_test_of_integration",
+    "BGE": "BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration"
+  },
+  "levels": {
+    "None": "ninguno",
+    "Unit": "unidad"
+  },
+  "deltas": [
+    0.005,
+    0.01
+  ],
+  "betas": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "betas_table": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "combination": "rank",
+  "seed": 42,
+  "labels": {
+    "fuente": {
+      "file": "data/etiquetas_v5.csv",
+      "column": "fuente",
+      "name": {
+        "en": "Source",
+        "es": "Fuente"
+      }
+    },
+    "familia": {
+      "file": "data/etiquetas_v5.csv",
+      "column": "familia",
+      "name": {
+        "en": "Name family",
+        "es": "Familia del nombre"
+      }
+    }
+  },
+  "prefix": "",
+  "language": "en",
+  "data_dir": "data/processed",
+  "output_dir": "results/V5_F3",
+  "use_mlflow": true
+}

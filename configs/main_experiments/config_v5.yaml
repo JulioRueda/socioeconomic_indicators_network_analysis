@@ -1,0 +1,40 @@
+# V5 + F3 · Particiones y validación externa de comunidades
+# La rejilla se recorre dentro del script: no usar MULTIRUN.
+
+experiment_name: V5_F3_particiones
+
+embeddings:            # etiqueta: DB -> data/processed/<DB>_SERIES_EMB.parquet
+  Jina: BD_general_3_cleaningv1_jin_ninguno_diff_classification_test_of_integration
+  BGE: BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration
+
+levels:                # etiqueta: valor de `level`
+  None: ninguno
+  Unit: unidad
+
+deltas: [0.005, 0.01]
+betas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+betas_table: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]   # los que salen en las tablas LaTeX
+
+combination: rank      # rank: igual que V4 | linear: igual que main_resultB.py
+seed: 42
+
+# Etiquetas externas (F3)
+labels:
+  fuente:
+    file: data/etiquetas_v5.csv     # lo genera recuperar_etiquetas.py
+    column: fuente
+    name: {en: Source, es: Fuente}
+  familia:                          # derivada del nombre, no es una tabla de origen
+    file: data/etiquetas_v5.csv
+    column: familia
+    name: {en: Name family, es: Familia del nombre}
+
+prefix: ""             # prefijo de las \label de LaTeX
+language: en           # idioma de tablas y figuras: en | es
+data_dir: data/processed
+output_dir: results/V5_F3
+use_mlflow: true
+
+hydra:
+  job:
+    chdir: false

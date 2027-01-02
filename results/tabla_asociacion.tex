@@ -1,0 +1,33 @@
+\begin{table}[htbp]
+\centering
+\caption{Global association between semantic similarity and temporal correlation across indicator grouping levels and embedding models.}
+\label{tab:global_association}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Grouping level} & \textbf{Embedding model} & \textbf{Spearman ($\rho$)} & \textbf{Spearman ($|\rho|$)} \\
+\midrule
+None & JINA V3 & 0.084 [0.068, 0.100] & 0.109 [0.090, 0.126] \\
+ & BGE & 0.094 [0.077, 0.114] & 0.113 [0.094, 0.135] \\
+\midrule
+Exact & JINA V3 & 0.082 [0.063, 0.097] & 0.110 [0.089, 0.130] \\
+ & BGE & 0.095 [0.079, 0.115] & 0.119 [0.097, 0.139] \\
+\midrule
+Unit & JINA V3 & 0.076 [0.061, 0.090] & 0.102 [0.080, 0.121] \\
+ & BGE & 0.085 [0.069, 0.103] & 0.109 [0.090, 0.128] \\
+\midrule
+Transformation & JINA V3 & 0.093 [0.072, 0.114] & 0.115 [0.089, 0.140] \\
+ & BGE & 0.094 [0.074, 0.117] & 0.123 [0.097, 0.147] \\
+\midrule
+Template & JINA V3 & 0.069 [0.046, 0.094] & 0.063 [0.037, 0.087] \\
+ & BGE & 0.066 [0.044, 0.097] & 0.068 [0.043, 0.092] \\
+\midrule
+Table & JINA V3 & 0.112 [0.054, 0.179] & 0.199 [0.132, 0.248] \\
+ & BGE & 0.132 [0.071, 0.193] & 0.187 [0.125, 0.238] \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{minipage}{0.95\linewidth}
+\footnotesize
+\textit{Note:} Values represent bootstrap medians and 95\% percentile intervals based on 200 node-bootstrap resamples. Signed correlations refer to the original temporal correlation coefficients, whereas absolute correlations refer to their magnitudes.
+\end{minipage}
+\end{table}

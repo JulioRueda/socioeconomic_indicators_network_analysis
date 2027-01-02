@@ -1,0 +1,31 @@
+# V4 · Efecto de β en la red
+# La rejilla (embeddings x niveles x δ x β x permutaciones) se recorre DENTRO
+# del script: no usar MULTIRUN ni sweeper.
+
+experiment_name: V4_efecto_beta
+
+# etiqueta: DB  ->  data/processed/<DB>_SERIES_EMB.parquet
+embeddings:
+  Jina: BD_general_3_cleaningv1_jin_ninguno_diff_classification_test_of_integration
+  BGE: BD_general_3_cleaningv1_BAA_ninguno_diff_classification_test_of_integration
+
+# etiqueta: valor de `level`
+levels:
+  None: ninguno
+  Unit: unidad
+
+deltas: [0.005, 0.01]
+betas: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+n_perm: 20
+seed: 42
+tau: signed          # signed: ordena ρ (como la red B) | abs: ordena |ρ|
+communities: false   # true añade Leiden (mucho más lento)
+
+data_dir: data/processed
+output_dir: results/V4_efecto_beta
+use_mlflow: true
+
+hydra:
+  job:
+    chdir: false     # las rutas son relativas a donde se ejecuta
